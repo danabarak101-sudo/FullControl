@@ -79,13 +79,6 @@
                 <label class="wide">Description <input id="add-description" type="text" placeholder="e.g. supermarket"></label>
                 <div class="form-actions"><button type="submit" class="btn">Add cost</button></div>
             </form>
-            <div class="recent">
-                <h3>Added this month</h3>
-                <table id="recent-table">
-                    <thead><tr><th>Day</th><th>Category</th><th>Description</th><th class="num">Sum</th></tr></thead>
-                    <tbody></tbody>
-                </table>
-            </div>
         </section>
 
         <!-- Monthly report -->
@@ -132,6 +125,7 @@
             <p class="hint">Expected reply: <code>{"USD":1,"GBP":0.6,"EURO":0.7,"ILS":3.4}</code></p>
         </section>
     </main>
+    <div id="status" role="status"></div>
     <script src="scripts/app.js"></script>
 </body>
 </html>

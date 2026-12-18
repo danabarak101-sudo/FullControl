@@ -57,3 +57,25 @@ main { max-width: 1000px; margin: 28px auto; padding: 0 20px; }
 .features p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 36px 24px; } .hero h2 { font-size: 34px; } .features { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+
+/* Hint text under a screen title */
+.hint { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+
+/* Forms */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.form-grid .wide { grid-column: 1 / -1; }
+label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; gap: 6px; }
+input, select { padding: 11px 12px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-family: inherit; width: 100%; }
+input:focus, select:focus, button:focus-visible { outline: 3px solid #e7d6a8; border-color: var(--primary); }
+.sum-row { display: flex; gap: 10px; }
+.sum-row label:first-child { flex: 2; }
+.sum-row label:last-child { flex: 1; min-width: 110px; }
+.form-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+
+/* Status message (toast) */
+#status { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 12px 22px; border-radius: 10px; background: #111827; color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 90%; }
+#status:empty { display: none; }
+#status.ok { background: var(--ok); }
+#status.error { background: var(--error); }
+
+@media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } .view { padding: 20px; } }
