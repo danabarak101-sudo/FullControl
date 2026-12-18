@@ -19,5 +19,119 @@
             <button data-view="settings">Settings</button>
         </nav>
     </header>
+    <main>
+        <!-- Home page -->
+        <section id="view-home" class="view home">
+            <div class="hero">
+                <div class="hero-text">
+                    <span class="eyebrow">Personal cost management</span>
+                    <h2>Take <em>full control</em> of your money</h2>
+                    <p>Record every expense in seconds, see exactly where your money goes, and compare your spending month by month, in the currency you choose.</p>
+                    <div class="hero-actions">
+                        <button class="btn" data-view="add">Add cost</button>
+                        <button class="btn btn-ghost" data-view="charts">See the charts</button>
+                    </div>
+                </div>
+                <div class="hero-card">
+                    <img src="img/logo.png" alt="Full Control logo">
+                    <div class="hero-stat">
+                        <span>This month so far</span>
+                        <strong id="home-total">0.00 USD</strong>
+                        <small id="home-count">No costs yet</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <article data-view="add">
+                    <div class="icon">+</div>
+                    <h3>Add costs fast</h3>
+                    <p>Sum, currency, category and description. The date is saved automatically.</p>
+                </article>
+                <article data-view="report">
+                    <div class="icon">&#9776;</div>
+                    <h3>Detailed reports</h3>
+                    <p>Open any month and year and see every cost, with the total in your currency.</p>
+                </article>
+                <article data-view="charts">
+                    <div class="icon">%</div>
+                    <h3>Clear charts</h3>
+                    <p>A pie chart by category and a bar chart of all twelve months.</p>
+                </article>
+                <article data-view="settings">
+                    <div class="icon">$</div>
+                    <h3>Four currencies</h3>
+                    <p>USD, ILS, GBP and EURO, converted with live exchange rates.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Add cost form -->
+        <section id="view-add" class="view" hidden>
+            <h2>Add a new cost</h2>
+            <p class="hint">The cost is saved with today's date.</p>
+            <form id="add-form" class="form-grid">
+                <div class="sum-row">
+                    <label>Sum <input id="add-sum" type="number" min="0" step="0.01" placeholder="0.00" required></label>
+                    <label>Currency <select id="add-currency"></select></label>
+                </div>
+                <label>Category <select id="add-category" required></select></label>
+                <label class="wide">Description <input id="add-description" type="text" placeholder="e.g. supermarket"></label>
+                <div class="form-actions"><button type="submit" class="btn">Add cost</button></div>
+            </form>
+            <div class="recent">
+                <h3>Added this month</h3>
+                <table id="recent-table">
+                    <thead><tr><th>Day</th><th>Category</th><th>Description</th><th class="num">Sum</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Monthly report -->
+        <section id="view-report" class="view" hidden>
+            <h2>Monthly report</h2>
+            <p class="hint">Every cost keeps its original currency. Only the total is converted.</p>
+            <div class="controls">
+                <label>Year <select id="report-year"></select></label>
+                <label>Month <select id="report-month"></select></label>
+                <label>Currency <select id="report-currency"></select></label>
+            </div>
+            <table id="report-table">
+                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Sum</th><th>Currency</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <div class="total"><span>Total</span><strong id="report-total"></strong></div>
+        </section>
+
+        <!-- Charts -->
+        <section id="view-charts" class="view" hidden>
+            <h2>Charts</h2>
+            <p class="hint">The pie chart shows the selected month. The bar chart shows the whole year.</p>
+            <div class="controls">
+                <label>Year <select id="chart-year"></select></label>
+                <label>Month (pie) <select id="chart-month"></select></label>
+                <label>Currency <select id="chart-currency"></select></label>
+            </div>
+            <div class="charts">
+                <div><h3>Costs by category</h3><div id="pie-chart" class="chart-box"></div></div>
+                <div><h3>Costs per month</h3><div id="bar-chart" class="chart-box"></div></div>
+            </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="view" hidden>
+            <h2>Settings</h2>
+            <p class="hint">Choose where the exchange rates come from. Leave it empty to use the default source.</p>
+            <form id="settings-form" class="form-grid">
+                <label class="wide">Exchange rates URL
+                    <input id="settings-url" type="url" placeholder="Leave empty to use the default URL">
+                </label>
+                <div class="form-actions"><button type="submit" class="btn">Save and reload rates</button></div>
+            </form>
+            <p class="hint">Expected reply: <code>{"USD":1,"GBP":0.6,"EURO":0.7,"ILS":3.4}</code></p>
+        </section>
+    </main>
+    <script src="scripts/app.js"></script>
 </body>
 </html>
