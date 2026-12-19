@@ -190,18 +190,41 @@
         $('report-total').textContent = report.total.sum.toFixed(2) + ' ' + report.total.currency;
       }
 
-    // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
-    document.addEventListener('click', function (event) {
-    const target = event.target.closest('[data-view]');
-    if (target) {
-      event.preventDefault();
-      showView(target.dataset.view);
-      window.scrollTo(0, 0);
+
+    /* ---------- Charts screen ---------- */
+
+    /* Fills the lists of the charts screen */
+    function initCharts() {
+        fillSelect($('chart-year'), yearItems(), now.getFullYear());
+        fillSelect($('chart-month'), monthItems(), now.getMonth() + 1);
+        fillSelect($('chart-currency'), CURRENCIES, 'USD');
+        ['chart-year', 'chart-month', 'chart-currency'].forEach(function (id) {
+          $(id).addEventListener('change', renderCharts);
+        });
+        refreshers.charts = renderCharts;
     }
+
+    /* Draws the pie chart (selected month) and the bar chart (selected year) */
+    function renderCharts() {
+        const currency = $('chart-currency').value;
+        const year = Number($('chart-year').value);
+        const month = Number($('chart-month').value);
+        charts.drawPie($('pie-chart'), readCategoryTotals(currency, year, month), currency);
+        charts.drawBars($('bar-chart'), readYearlyTotals(currency, year), currency);
+        }
+        // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
+        document.addEventListener('click', function (event) {
+        const target = event.target.closest('[data-view]');
+        if (target) {
+          event.preventDefault();
+          showView(target.dataset.view);
+          window.scrollTo(0, 0);
+        }
     });
 
     initAddForm();
     initReport();
+    initCharts();
     $('add-form').addEventListener('submit', onAddSubmit);
     showView('home');
 })();
