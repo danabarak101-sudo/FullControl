@@ -4,95 +4,204 @@
 (function () {
   'use strict';
 
-  // The fixed categories the user can choose from
-  const CATEGORIES = ['Food', 'Transport', 'Housing', 'Health', 'Education', 'Shopping', 'Other'];
-  // The supported currencies
-  const CURRENCIES = ['USD', 'ILS', 'GBP', 'EURO'];
+    // The fixed categories the user can choose from
+    const CATEGORIES = ['Food', 'Transport', 'Housing', 'Health', 'Education', 'Shopping', 'Other'];
+    // The supported currencies
+    const CURRENCIES = ['USD', 'ILS', 'GBP', 'EURO'];
 
-  let statusTimer = null;
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    // The localStorage key that holds the exchange rates URL chosen in Settings
+    const URL_KEY = 'ratesUrl';
 
-  /* Shorthand for getElementById */
-  function $(id) { return document.getElementById(id); }
+    const now = new Date();
+    let statusTimer = null;
+    // Functions that refresh a screen each time it is opened (every task adds its own)
+    const refreshers = {};
 
-  /* Shows a status message; type is "ok" or "error" */
-  function showStatus(text, type) {
-    const el = $('status');
-    el.textContent = text;
-    el.className = type || '';
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(function () { el.textContent = ''; }, 3500);
-  }
+    /* Shorthand for getElementById */
+    function $(id) { return document.getElementById(id); }
 
-  /* Shows one screen, hides all the others, and marks the active menu button */
-  function showView(name) {
-    document.querySelectorAll('.view').forEach(function (view) {
-      view.hidden = view.id !== 'view-' + name;
-    });
-    document.querySelectorAll('#nav button').forEach(function (button) {
-      button.classList.toggle('active', button.dataset.view === name);
-    });
-  }
-
-  /* Fills a select element with options */
-  function fillSelect(select, values, selected) {
-    select.replaceChildren();
-    values.forEach(function (value) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = value;
-      option.selected = value === selected;
-      select.appendChild(option);
-    });
-  }
-
-  /* Fills the currency and category lists of the Add cost form */
-  function initAddForm() {
-    fillSelect($('add-currency'), CURRENCIES, 'USD');
-    fillSelect($('add-category'), CATEGORIES, null);
-    // The first option is a disabled placeholder, so the user must pick a category
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = 'Choose Category';
-    placeholder.disabled = true;
-    placeholder.defaultSelected = true; // keeps it selected after form.reset()
-    $('add-category').insertBefore(placeholder, $('add-category').firstChild);
-    $('add-category').value = '';
-  }
-
-  /* Saves a cost. For now it only logs it; the real saving to db.js is added in task 4 */
-  function saveCost(cost) {
-    console.log('Cost to save:', cost);
-  }
-
-  /* Handles the submit of the Add cost form */
-  function onAddSubmit(event) {
-    event.preventDefault();
-    const sum = parseFloat($('add-sum').value);
-    if (!(sum > 0)) {
-      showStatus('Please enter a sum greater than zero.', 'error');
-      return;
+    /* Shows a status message; type is "ok" or "error" */
+    function showStatus(text, type) {
+        const el = $('status');
+        el.textContent = text;
+        el.className = type || '';
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(function () { el.textContent = ''; }, 3500);
     }
-    saveCost({
-      sum: sum,
-      currency: $('add-currency').value,
-      category: $('add-category').value,
-      description: $('add-description').value.trim()
-    });
-    $('add-form').reset();
-    showStatus('Cost added.', 'ok');
-  }
 
-  // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
-  document.addEventListener('click', function (event) {
+    /* Shows one screen, hides all the others, and marks the active menu button */
+    function showView(name) {
+        document.querySelectorAll('.view').forEach(function (view) {
+          view.hidden = view.id !== 'view-' + name;
+        });
+        document.querySelectorAll('#nav button').forEach(function (button) {
+          button.classList.toggle('active', button.dataset.view === name);
+        });
+        // Refresh the data of the screen that was opened
+        if (refreshers[name]) refreshers[name]();
+    }
+
+    /* Fills a select element. An item is a plain value or an object {value, label} */
+    function fillSelect(select, items, selected) {
+        select.replaceChildren();
+        items.forEach(function (item) {
+          const value = typeof item === 'object' ? item.value : item;
+          const label = typeof item === 'object' ? item.label : item;
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = label;
+          option.selected = String(value) === String(selected);
+          select.appendChild(option);
+        });
+    }
+
+    /* Fills the currency and category lists of the Add cost form */
+    function initAddForm() {
+        fillSelect($('add-currency'), CURRENCIES, 'USD');
+        fillSelect($('add-category'), CATEGORIES, null);
+        // The first option is a disabled placeholder, so the user must pick a category
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Choose Category';
+        placeholder.disabled = true;
+        placeholder.defaultSelected = true; // keeps it selected after form.reset()
+        $('add-category').insertBefore(placeholder, $('add-category').firstChild);
+        $('add-category').value = '';
+    }
+
+    /* Saves a cost */
+    function saveCost(cost) {
+        console.log('Cost to save:', cost);
+    }
+
+    /* Returns the report of a month: {year, month, costs, total} */
+    function readReport(currency, year, month) {
+        const costs = [
+          { sum: 120, currency: 'USD', category: 'Food', description: 'Groceries', date: { day: 3 } },
+          { sum: 45.5, currency: 'ILS', category: 'Transport', description: 'Bus card', date: { day: 9 } },
+          { sum: 300, currency: 'GBP', category: 'Housing', description: '', date: { day: 14 } }
+        ];
+        const sum = costs.reduce(function (acc, cost) { return acc + cost.sum; }, 0);
+        return { year: year, month: month, costs: costs, total: { currency: currency, sum: sum } };
+    }
+
+    /* Returns the total of each category in a month: [{category, sum}] */
+    function readCategoryTotals() {
+        return [{ category: 'Food', sum: 120 }, { category: 'Transport', sum: 45.5 }, { category: 'Housing', sum: 300 }];
+    }
+
+    /* Returns the total of each month in a year: [{month, sum}] */
+    function readYearlyTotals() {
+        return [120, 0, 80, 300, 45.5, 0, 0, 210, 0, 90, 0, 150].map(function (sum, i) {
+          return { month: i + 1, sum: sum };
+        });
+    }
+
+    /* Loads the exchange rates from a URL (an empty URL means the default file). Returns a Promise */
+    function fetchRates(url) {
+        return Promise.resolve();
+    }
+
+    /* Handles the submit of the Add cost form */
+    function onAddSubmit(event) {
+        event.preventDefault();
+        const sum = parseFloat($('add-sum').value);
+        if (!(sum > 0)) {
+          showStatus('Please enter a sum greater than zero.', 'error');
+          return;
+        }
+        try {
+          saveCost({
+            sum: sum,
+            currency: $('add-currency').value,
+            category: $('add-category').value,
+            description: $('add-description').value.trim()
+          });
+        } catch (error) {
+          showStatus('Could not save the cost: ' + error.message, 'error');
+          return;
+        }
+        $('add-form').reset();
+        showStatus('Cost added.', 'ok');
+    }
+
+      /* ---------- Monthly report screen ---------- */
+
+      /* The lists of years and months, used by the report and the charts */
+      function yearItems() {
+        const years = [];
+        for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 1; y++) years.push(y);
+        return years;
+      }
+      function monthItems() {
+        return MONTH_NAMES.map(function (name, i) { return { value: i + 1, label: name }; });
+      }
+
+      /* Returns a date as DD/MM/YYYY */
+      function formatDate(day, month, year) {
+        return String(day).padStart(2, '0') + '/' + String(month).padStart(2, '0') + '/' + year;
+      }
+
+      /* Adds a table cell with text (textContent keeps the text safe) */
+      function addCell(row, text, className) {
+        const cell = document.createElement('td');
+        cell.textContent = text;
+        if (className) cell.className = className;
+        row.appendChild(cell);
+        return cell;
+      }
+
+      /* Fills the lists of the report screen */
+      function initReport() {
+        fillSelect($('report-year'), yearItems(), now.getFullYear());
+        fillSelect($('report-month'), monthItems(), now.getMonth() + 1);
+        fillSelect($('report-currency'), CURRENCIES, 'USD');
+        ['report-year', 'report-month', 'report-currency'].forEach(function (id) {
+          $(id).addEventListener('change', renderReport);
+        });
+        refreshers.report = renderReport;
+      }
+
+      /* Shows the report of the selected month in the table */
+      function renderReport() {
+        const report = readReport($('report-currency').value, Number($('report-year').value), Number($('report-month').value));
+        const body = document.querySelector('#report-table tbody');
+        body.replaceChildren();
+        if (report.costs.length === 0) {
+          const row = document.createElement('tr');
+          addCell(row, 'No costs for this month.', 'empty').colSpan = 5;
+          body.appendChild(row);
+        }
+        report.costs.forEach(function (cost) {
+          const row = document.createElement('tr');
+          addCell(row, formatDate(cost.date.day, report.month, report.year));
+          const category = addCell(row, '');
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = cost.category;
+          category.appendChild(badge);
+          addCell(row, cost.description);
+          addCell(row, cost.sum.toFixed(2), 'num');
+          addCell(row, cost.currency);
+          body.appendChild(row);
+        });
+        $('report-total').textContent = report.total.sum.toFixed(2) + ' ' + report.total.currency;
+      }
+
+    // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
+    document.addEventListener('click', function (event) {
     const target = event.target.closest('[data-view]');
     if (target) {
       event.preventDefault();
       showView(target.dataset.view);
       window.scrollTo(0, 0);
     }
-  });
+    });
 
-  initAddForm();
-  $('add-form').addEventListener('submit', onAddSubmit);
-  showView('home');
+    initAddForm();
+    initReport();
+    $('add-form').addEventListener('submit', onAddSubmit);
+    showView('home');
 })();

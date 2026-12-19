@@ -72,10 +72,13 @@
   function drawBars(container, data, currency) {
     container.replaceChildren();
     const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    // The size of the drawing area and the space left for the labels
     const width = 520, height = 300, left = 56, bottom = 30, top = 20;
+    // The tallest bar sets the scale (at least 1, so an empty year does not divide by zero)
     const max = Math.max.apply(null, data.map(function (d) { return d.sum; }).concat([1]));
     const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, width: '100%' });
     const plotH = height - bottom - top;
+    // Each month gets an equal horizontal slot
     const slot = (width - left) / 12;
 
     // Horizontal grid lines with value labels
@@ -86,10 +89,12 @@
       label.textContent = Math.round((max * i) / 4);
       svg.appendChild(label);
     }
+    // One bar and one month name for each month
     data.forEach(function (d, i) {
       const h = (d.sum / max) * plotH;
       const x = left + i * slot + slot * 0.15;
       const rect = svgEl('rect', { x: x, y: top + plotH - h, width: slot * 0.7, height: h, fill: '#2563eb' });
+      // The tooltip shown when the mouse is over the bar
       const title = svgEl('title');
       title.textContent = names[i] + ': ' + fmt(d.sum) + ' ' + currency;
       rect.appendChild(title);
@@ -98,6 +103,7 @@
       label.textContent = names[i];
       svg.appendChild(label);
     });
+    // The currency name in the top left corner
     const unit = svgEl('text', { x: 4, y: 12, 'font-size': 11, fill: '#6b7280' });
     unit.textContent = currency;
     svg.appendChild(unit);
