@@ -49,6 +49,10 @@ main { max-width: 1000px; margin: 28px auto; padding: 0 20px; }
 .hero .btn.btn-ghost:hover { background: rgba(255,255,255,.1); }
 .hero-card { background: #fff; color: var(--text); border-radius: 18px; padding: 24px; text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.28); }
 .hero-card img { width: 150px; height: auto; display: block; margin: 0 auto 14px; }
+.hero-stat { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+.hero-stat span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.hero-stat strong { font-size: 32px; color: var(--primary); }
+.hero-stat small { color: var(--muted); }
 .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 24px; }
 .features article { background: #fff; border-radius: 16px; padding: 24px 22px; box-shadow: 0 2px 12px rgba(31,41,55,.07); cursor: pointer; border-top: 4px solid var(--gold); transition: transform .15s, box-shadow .15s; }
 .features article:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(31,41,55,.14); }
@@ -105,3 +109,5 @@ tbody tr:hover { background: #fafbff; }
 /* Total box */
 .total { margin-top: 20px; padding: 18px 22px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
 .total strong { font-size: 26px; }
+
+code { background: var(--primary-soft); padding: 2px 6px; border-radius: 6px; }

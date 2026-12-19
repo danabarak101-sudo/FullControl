@@ -127,34 +127,34 @@
         showStatus('Cost added.', 'ok');
     }
 
-      /* ---------- Monthly report screen ---------- */
+    /* ---------- Monthly report screen ---------- */
 
-      /* The lists of years and months, used by the report and the charts */
-      function yearItems() {
+    /* The lists of years and months, used by the report and the charts */
+    function yearItems() {
         const years = [];
         for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 1; y++) years.push(y);
         return years;
-      }
-      function monthItems() {
+    }
+    function monthItems() {
         return MONTH_NAMES.map(function (name, i) { return { value: i + 1, label: name }; });
-      }
+    }
 
-      /* Returns a date as DD/MM/YYYY */
-      function formatDate(day, month, year) {
+    /* Returns a date as DD/MM/YYYY */
+    function formatDate(day, month, year) {
         return String(day).padStart(2, '0') + '/' + String(month).padStart(2, '0') + '/' + year;
-      }
+    }
 
-      /* Adds a table cell with text (textContent keeps the text safe) */
-      function addCell(row, text, className) {
+    /* Adds a table cell with text (textContent keeps the text safe) */
+    function addCell(row, text, className) {
         const cell = document.createElement('td');
         cell.textContent = text;
         if (className) cell.className = className;
-        row.appendChild(cell);
+            row.appendChild(cell);
         return cell;
-      }
+    }
 
-      /* Fills the lists of the report screen */
-      function initReport() {
+    /* Fills the lists of the report screen */
+    function initReport() {
         fillSelect($('report-year'), yearItems(), now.getFullYear());
         fillSelect($('report-month'), monthItems(), now.getMonth() + 1);
         fillSelect($('report-currency'), CURRENCIES, 'USD');
@@ -162,10 +162,10 @@
           $(id).addEventListener('change', renderReport);
         });
         refreshers.report = renderReport;
-      }
+    }
 
-      /* Shows the report of the selected month in the table */
-      function renderReport() {
+    /* Shows the report of the selected month in the table */
+    function renderReport() {
         const report = readReport($('report-currency').value, Number($('report-year').value), Number($('report-month').value));
         const body = document.querySelector('#report-table tbody');
         body.replaceChildren();
@@ -188,7 +188,7 @@
           body.appendChild(row);
         });
         $('report-total').textContent = report.total.sum.toFixed(2) + ' ' + report.total.currency;
-      }
+    }
 
 
     /* ---------- Charts screen ---------- */
@@ -211,9 +211,54 @@
         const month = Number($('chart-month').value);
         charts.drawPie($('pie-chart'), readCategoryTotals(currency, year, month), currency);
         charts.drawBars($('bar-chart'), readYearlyTotals(currency, year), currency);
-        }
-        // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
-        document.addEventListener('click', function (event) {
+    }
+
+    /* ---------- Settings screen ---------- */
+
+    /* Loads the exchange rates from the saved URL (or the default one) */
+    function loadRates(announce) {
+        const savedUrl = localStorage.getItem(URL_KEY) || '';
+        return fetchRates(savedUrl)
+          .then(function () {
+            if (announce) showStatus('Exchange rates loaded.', 'ok');
+          })
+          .catch(function () {
+            showStatus('Could not load exchange rates, using the built-in default rates.', 'error');
+          });
+    }
+
+    /* Handles the submit of the Settings form: the URL is saved only if the rates load */
+    function onSettingsSubmit(event) {
+        event.preventDefault();
+        const url = $('settings-url').value.trim();
+        fetchRates(url)
+        .then(function () {
+            if (url) localStorage.setItem(URL_KEY, url); else localStorage.removeItem(URL_KEY);
+            showStatus('Exchange rates loaded.', 'ok');
+            })
+        .catch(function () {
+            showStatus('Could not load rates from this URL. The previous setting was kept.', 'error');
+        });
+    }
+
+    /* Shows the saved URL in the Settings field */
+    function initSettings() {
+        $('settings-form').addEventListener('submit', onSettingsSubmit);
+        refreshers.settings = function () { $('settings-url').value = localStorage.getItem(URL_KEY) || ''; };
+    }
+
+      /* ---------- Home screen ---------- */
+
+    /* Shows the total of the current month in the card of the home page */
+    function renderHome() {
+        const report = readReport('USD', now.getFullYear(), now.getMonth() + 1);
+        const count = report.costs.length;
+        $('home-total').textContent = report.total.sum.toFixed(2) + ' ' + report.total.currency;
+        $('home-count').textContent = count === 0 ? 'No costs yet' : count + (count === 1 ? ' cost' : ' costs') + ' this month';
+    }
+
+    // Any element with a data-view attribute (menu, logo, buttons, cards) opens that screen
+    document.addEventListener('click', function (event) {
         const target = event.target.closest('[data-view]');
         if (target) {
           event.preventDefault();
@@ -222,9 +267,12 @@
         }
     });
 
+    refreshers.home = renderHome;
     initAddForm();
     initReport();
     initCharts();
+    initSettings();
     $('add-form').addEventListener('submit', onAddSubmit);
+    loadRates(false);
     showView('home');
 })();
