@@ -79,3 +79,13 @@ input:focus, select:focus, button:focus-visible { outline: 3px solid #e7d6a8; bo
 #status.error { background: var(--error); }
 
 @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } .view { padding: 20px; } }
+
+/* Charts */
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.charts h3 { margin: 0 0 8px; font-size: 17px; }
+.chart-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-height: 300px; }
+.chart-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.legend { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; }
+@media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
