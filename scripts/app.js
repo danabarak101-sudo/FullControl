@@ -18,6 +18,8 @@
     // The database connection (the library db.js)
     const costsDb = db.openCostsDB('costsdb', 1);
     let statusTimer = null;
+    // The name of the screen that is open now
+    let currentView = 'home';
     // Functions that refresh a screen each time it is opened (every task adds its own)
     const refreshers = {};
 
@@ -35,6 +37,7 @@
 
     /* Shows one screen, hides all the others, and marks the active menu button */
     function showView(name) {
+        currentView = name;
         document.querySelectorAll('.view').forEach(function (view) {
           view.hidden = view.id !== 'view-' + name;
         });
@@ -75,35 +78,27 @@
 
     /* Saves a cost */
     function saveCost(cost) {
-        console.log('Cost to save:', cost);
+        costsDb.addCost(cost);
     }
 
     /* Returns the report of a month: {year, month, costs, total} */
     function readReport(currency, year, month) {
-        const costs = [
-          { sum: 120, currency: 'USD', category: 'Food', description: 'Groceries', date: { day: 3 } },
-          { sum: 45.5, currency: 'ILS', category: 'Transport', description: 'Bus card', date: { day: 9 } },
-          { sum: 300, currency: 'GBP', category: 'Housing', description: '', date: { day: 14 } }
-        ];
-        const sum = costs.reduce(function (acc, cost) { return acc + cost.sum; }, 0);
-        return { year: year, month: month, costs: costs, total: { currency: currency, sum: sum } };
+        return costsDb.getReport(currency, year, month);
     }
 
     /* Returns the total of each category in a month: [{category, sum}] */
-    function readCategoryTotals() {
-        return [{ category: 'Food', sum: 120 }, { category: 'Transport', sum: 45.5 }, { category: 'Housing', sum: 300 }];
+    function readCategoryTotals(currency, year, month) {
+        return costsDb.getCategoryTotals(currency, year, month);
     }
 
     /* Returns the total of each month in a year: [{month, sum}] */
-    function readYearlyTotals() {
-        return [120, 0, 80, 300, 45.5, 0, 0, 210, 0, 90, 0, 150].map(function (sum, i) {
-          return { month: i + 1, sum: sum };
-        });
+    function readYearlyTotals(currency, year) {
+        return costsDb.getYearlyTotals(currency, year);
     }
 
     /* Loads the exchange rates from a URL (an empty URL means the default file). Returns a Promise */
     function fetchRates(url) {
-        return Promise.resolve();
+        return costsDb.loadRates(url || undefined);
     }
 
     /* Handles the submit of the Add cost form */
@@ -222,7 +217,9 @@
         const savedUrl = localStorage.getItem(URL_KEY) || '';
         return fetchRates(savedUrl)
           .then(function () {
-            if (announce) showStatus('Exchange rates loaded.', 'ok');
+              // The open screen was drawn with the initial rates, so draw it again with the loaded ones
+              if (refreshers[currentView]) refreshers[currentView]();
+              if (announce) showStatus('Exchange rates loaded.', 'ok');
           })
           .catch(function () {
             showStatus('Could not load exchange rates, using the built-in default rates.', 'error');
