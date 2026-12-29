@@ -15,6 +15,8 @@
     const URL_KEY = 'ratesUrl';
 
     const now = new Date();
+    // The database connection (the library db.js)
+    const costsDb = db.openCostsDB('costsdb', 1);
     let statusTimer = null;
     // Functions that refresh a screen each time it is opened (every task adds its own)
     const refreshers = {};
