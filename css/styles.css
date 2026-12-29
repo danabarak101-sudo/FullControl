@@ -111,3 +111,15 @@ tbody tr:hover { background: #fafbff; }
 .total strong { font-size: 26px; }
 
 code { background: var(--primary-soft); padding: 2px 6px; border-radius: 6px; }
+
+/* Settings: reset button and the card with the current exchange rates */
+.btn-secondary { background: #fff; color: var(--primary); border: 2px solid var(--primary); padding: 11px 24px; }
+.btn-secondary:hover { background: var(--primary-soft); }
+.rates-card { margin-top: 28px; padding: 22px; background: #fff; border: 1px solid var(--border); border-radius: 16px; }
+.rates-card h3 { margin: 0 0 4px; color: var(--primary); }
+.rates-source { margin: 0 0 16px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.rates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.rate-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--primary-soft); border-radius: 12px; border-top: 3px solid var(--gold); }
+.rate-tile span { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+.rate-tile strong { font-size: 26px; color: var(--primary); }
+.rate-tile small { color: var(--muted); }

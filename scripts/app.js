@@ -101,6 +101,11 @@
         return costsDb.loadRates(url || undefined);
     }
 
+    /* Returns the exchange rates that are in use now: {USD, ILS, GBP, EURO} */
+    function readRates() {
+        return costsDb.getRates();
+    }
+
     /* Handles the submit of the Add cost form */
     function onAddSubmit(event) {
         event.preventDefault();
@@ -233,6 +238,7 @@
         fetchRates(url)
         .then(function () {
             if (url) localStorage.setItem(URL_KEY, url); else localStorage.removeItem(URL_KEY);
+            renderRates();
             showStatus('Exchange rates loaded.', 'ok');
             })
         .catch(function () {
@@ -240,12 +246,50 @@
         });
     }
 
-    /* Shows the saved URL in the Settings field */
-    function initSettings() {
-        $('settings-form').addEventListener('submit', onSettingsSubmit);
-        refreshers.settings = function () { $('settings-url').value = localStorage.getItem(URL_KEY) || ''; };
+    /* Goes back to the default rates: clears the field and the saved URL */
+    function onSettingsReset() {
+        fetchRates('')
+        .then(function () {
+            localStorage.removeItem(URL_KEY);
+            $('settings-url').value = '';
+            renderRates();
+            showStatus('Default exchange rates restored.', 'ok');
+        })
+        .catch(function () {
+            showStatus('Could not load the default rates.', 'error');
+        });
     }
 
+    /* Shows the rates that are in use now, as one tile for each currency */
+    function renderRates() {
+        const rates = readRates();
+        const savedUrl = localStorage.getItem(URL_KEY);
+        $('rates-source').textContent = savedUrl ? 'Source: ' + savedUrl : 'Source: the default rates file';
+        const grid = $('rates-grid');
+        grid.replaceChildren();
+        CURRENCIES.forEach(function (currency) {
+          const tile = document.createElement('div');
+          tile.className = 'rate-tile';
+          const name = document.createElement('span');
+          name.textContent = currency;
+          const value = document.createElement('strong');
+          value.textContent = rates[currency].toFixed(2);
+          const note = document.createElement('small');
+          note.textContent = currency === 'USD' ? 'base currency' : 'for 1 USD';
+          tile.append(name, value, note);
+          grid.appendChild(tile);
+        });
+    }
+
+    /* Shows the saved URL in the Settings field and the rates in use */
+    function initSettings() {
+        $('settings-form').addEventListener('submit', onSettingsSubmit);
+        $('settings-reset').addEventListener('click', onSettingsReset);
+        refreshers.settings = function () {
+          $('settings-url').value = localStorage.getItem(URL_KEY) || '';
+          renderRates();
+        };
+    }
       /* ---------- Home screen ---------- */
 
     /* Shows the total of the current month in the card of the home page */

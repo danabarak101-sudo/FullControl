@@ -120,9 +120,26 @@
                 <label class="wide">Exchange rates URL
                     <input id="settings-url" type="url" placeholder="Leave empty to use the default URL">
                 </label>
-                <div class="form-actions"><button type="submit" class="btn">Save and reload rates</button></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Save and reload rates</button>
+                    <button type="button" id="settings-reset" class="btn btn-secondary">Reset to default</button>
+                </div>
             </form>
-            <p class="hint">Expected reply: <code>{"USD":1,"GBP":0.6,"EURO":0.7,"ILS":3.4}</code></p>
+            <div class="rates-card">
+                <h3>Current exchange rates</h3>
+                <p id="rates-source" class="rates-source"></p>
+                <div id="rates-grid" class="rates-grid"></div>
+            </div>
+            <div class="format-box">
+                <strong>Required format</strong>
+                <p>The link must open a JSON file with all four currencies. USD must be 1, and every other value is the price of 1 USD in that currency.</p>
+                <pre>{
+  "USD": 1,
+  "GBP": 0.6,
+  "EURO": 0.7,
+  "ILS": 3.4
+}</pre>
+            </div>
         </section>
     </main>
     <div id="status" role="status"></div>
