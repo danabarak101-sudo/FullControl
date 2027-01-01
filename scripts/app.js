@@ -129,7 +129,7 @@
         showStatus('Cost added.', 'ok');
     }
 
-    /* ---------- Monthly report screen ---------- */
+    // Monthly report screen
 
     /* The lists of years and months, used by the report and the charts */
     function yearItems() {
@@ -193,7 +193,7 @@
     }
 
 
-    /* ---------- Charts screen ---------- */
+    // Charts screen
 
     /* Fills the lists of the charts screen */
     function initCharts() {
@@ -215,7 +215,7 @@
         charts.drawBars($('bar-chart'), readYearlyTotals(currency, year), currency);
     }
 
-    /* ---------- Settings screen ---------- */
+    // Settings screen
 
     /* Loads the exchange rates from the saved URL (or the default one) */
     function loadRates(announce) {
@@ -290,7 +290,8 @@
           renderRates();
         };
     }
-      /* ---------- Home screen ---------- */
+
+    // Home screen
 
     /* Shows the total of the current month in the card of the home page */
     function renderHome() {

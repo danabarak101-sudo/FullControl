@@ -1,6 +1,5 @@
 /*
  * charts.js - draws the pie chart and the bar chart as SVG, without external libraries.
- * Exposes the "charts" property on the global object.
  */
 (function (global) {
   'use strict';
